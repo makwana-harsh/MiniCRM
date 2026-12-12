@@ -69,6 +69,16 @@ app.post('/api/leads', async (req, res) => {
   }
 });
 
+app.delete('/api/leads/:id', async (req, res) => {
+  try {
+    const { rows } = await pool.query('DELETE FROM leads WHERE id = $1 RETURNING *', [req.params.id]);
+    if (!rows.length) return res.status(404).json({ error: 'Lead not found.' });
+    res.json({ deleted: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 // PUT update lead
 app.put('/api/leads/:id', async (req, res) => {
   const err = validateLead(req.body);
