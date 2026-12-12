@@ -89,5 +89,15 @@ app.put('/api/leads/:id', async (req, res) => {
   }
 });
 
+app.delete('/api/leads/:id', async (req, res) => {
+  try {
+    const { rows } = await pool.query('DELETE FROM leads WHERE id = $1 RETURNING *', [req.params.id]);
+    if (!rows.length) return res.status(404).json({ error: 'Lead not found.' });
+    res.json({ deleted: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
